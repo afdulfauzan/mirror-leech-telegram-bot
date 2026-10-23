@@ -1,6 +1,12 @@
 services:
-  app:
+  mirror-leech-bot:
     build: .
+    container_name: mirror-leech-bot
     command: bash start.sh
-    restart: on-failure
+    restart: unless-stopped
     network_mode: "host"
+    volumes:
+      - ./config.py:/app/config.py
+      - ./rclone.conf:/app/rclone.conf
+      - ./downloads:/app/downloads
+      - ./bot:/app/bot
