@@ -130,8 +130,8 @@ class GoogleDriveClone(GoogleDriveHelper):
                 break
 
     @retry(
-        wait=wait_exponential(multiplier=2, min=3, max=6),
-        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=2, min=3, max=15),
+        stop=stop_after_attempt(6),
         retry=retry_if_exception_type(Exception),
     )
     def _copy_file(self, file_id, dest_id):
@@ -145,8 +145,10 @@ class GoogleDriveClone(GoogleDriveHelper):
         except HttpError as err:
             if err.resp.get("content-type", "").startswith("application/json"):
                 reason = eval(err.content).get("error").get("errors")[0].get("reason")
+                if reason in ["rateLimitExceeded", "userRateLimitExceeded"]:
+                    LOGGER.warning(f"Google Drive rate limit hit ({reason}), retrying with backoff...")
+                    raise err
                 if reason not in [
-                    "userRateLimitExceeded",
                     "dailyLimitExceeded",
                     "cannotCopyFile",
                 ]:

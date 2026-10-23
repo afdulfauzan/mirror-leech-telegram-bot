@@ -140,8 +140,8 @@ class GoogleDriveHelper:
         )
 
     @retry(
-        wait=wait_exponential(multiplier=2, min=3, max=6),
-        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=2, min=3, max=12),
+        stop=stop_after_attempt(5),
         retry=retry_if_exception_type(Exception),
     )
     def get_file_metadata(self, file_id):

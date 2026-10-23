@@ -8,5 +8,6 @@ services:
     volumes:
       - ./config.py:/app/config.py
       - ./rclone.conf:/app/rclone.conf
+      - ./token.pickle:/app/token.pickle
       - ./downloads:/app/downloads
       - ./bot:/app/bot
