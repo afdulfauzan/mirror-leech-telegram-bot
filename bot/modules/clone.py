@@ -4,6 +4,7 @@ from secrets import token_urlsafe
 from aiofiles.os import remove
 
 from .. import LOGGER, task_dict, task_dict_lock, bot_loop
+from ..core.config_manager import Config
 from ..helper.ext_utils.bot_utils import (
     sync_to_async,
     cmd_exec,
@@ -132,6 +133,8 @@ class Clone(TaskListener):
                     await send_message(self.message, str(e))
                     return
         if is_gdrive_link(self.link) or is_gdrive_id(self.link):
+            if not is_gdrive_id(self.up_dest):
+                self.up_dest = Config.GDRIVE_ID
             self.name, mime_type, self.size, files, _ = await sync_to_async(
                 GoogleDriveCount().count, self.link, self.user_id
             )

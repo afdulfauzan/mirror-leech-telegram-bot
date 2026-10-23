@@ -11,6 +11,8 @@ from tenacity import (
 from time import time
 
 from ...ext_utils.bot_utils import async_to_sync
+from ...ext_utils.links_utils import is_gdrive_id
+from ....core.config_manager import Config
 from ...mirror_leech_utils.gdrive_utils.helper import GoogleDriveHelper
 
 LOGGER = getLogger(__name__)
@@ -39,6 +41,9 @@ class GoogleDriveClone(GoogleDriveHelper):
         ):
             self.listener.up_dest = self.listener.up_dest.replace("sa:", "", 1)
             self.use_sa = True
+
+        if not is_gdrive_id(self.listener.up_dest):
+            self.listener.up_dest = Config.GDRIVE_ID
 
     def clone(self):
         try:
