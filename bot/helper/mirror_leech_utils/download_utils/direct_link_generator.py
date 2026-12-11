@@ -1432,10 +1432,6 @@ def linkBox(url: str):
 
 
 def gofile(url):
-    # URL direct dari server gofile (store-xx/file-xx.gofile.io/download/...)
-    # pakai apa adanya, jangan diparse content id-nya (nanti dianggap notFound)
-    if "/download/" in url and "gofile.io" in url:
-        return url, "Cookie: ***"
     try:
         if "::" in url:
             _password = url.split("::")[-1]
@@ -1578,6 +1574,15 @@ def gofile(url):
         except Exception as e:
             raise DirectDownloadLinkException(f"ERROR: {e}")
         details["header"] = f"Cookie: accountToken={token}"
+        # URL direct dari server gofile (store-xx/file-xx.gofile.io/download/...)
+        # ambil content id-nya lalu resolve ulang lewat API.
+        # link store cuma valid buat akun yang listing kontennya, jadi jangan dipakai mentah.
+        if "/download/" in url:
+            _parts = url.split("/")
+            try:
+                _id = _parts[_parts.index("web") + 1]
+            except (ValueError, IndexError):
+                raise DirectDownloadLinkException("ERROR: URL gofile tidak dikenali")
         try:
             __fetch_links(session, _id)
         except Exception as e:
